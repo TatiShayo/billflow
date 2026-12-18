@@ -9,24 +9,34 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, FileText } from "lucide-react";
 import { toast } from "sonner";
+import { LegalConsentCheckbox } from "@/components/legal/LegalConsentCheckbox";
 
 export default function SignupPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const supabase = createClient();
 
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault();
+    if (!acceptedTerms) {
+      toast.error("Please accept the Terms of Service and Privacy Policy to continue.");
+      return;
+    }
     setLoading(true);
 
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
-        data: { full_name: fullName },
+        data: {
+          full_name: fullName,
+          accepted_terms_version: "2026-10-31",
+          accepted_terms_at: new Date().toISOString(),
+        },
       },
     });
 
@@ -105,6 +115,10 @@ export default function SignupPage() {
               minLength={8}
             />
           </div>
+          <LegalConsentCheckbox
+            checked={acceptedTerms}
+            onChange={setAcceptedTerms}
+          />
           <Button
             type="submit"
             className="w-full bg-emerald-600 hover:bg-emerald-500"
